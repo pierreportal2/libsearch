@@ -1,0 +1,29 @@
+{
+  "settings": {
+    "analysis": {
+      "analyzer": {
+        "folding": {
+          "tokenizer": "standard",
+          "filter": ["lowercase", "asciifolding"]
+        }
+      }
+    }
+  },
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "title": {"type": "text", "analyzer": "folding", "fields": {"keyword": {"type": "keyword", "ignore_above": 256}}},
+      "author": {"type": "text", "analyzer": "folding", "fields": {"keyword": {"type": "keyword", "ignore_above": 256}}},
+      "title_author": {"type": "text", "analyzer": "folding"},
+      "md5": {"type": "keyword"},
+      "identifier": {"type": "keyword"},
+      "isbn10": {"type": "keyword"},
+      "isbn13": {"type": "keyword"},
+      "source": {"type": "keyword"},
+      "filesize_mb": {"type": "float"},
+      "extension": {"type": "keyword"},
+      "year": {"type": "keyword"},
+      "publisher": {"type": "text", "analyzer": "folding"}
+    }
+  }
+}

@@ -1,0 +1,49 @@
+version: "3.9"
+services:
+  mariadb:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_PASSWORD:-books_pass}
+      MARIADB_USER: ${DB_USER:-books}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-books_pass}
+      MARIADB_DATABASE: ${DB_NAME:-books_archive}
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./data/db:/var/lib/mysql
+    command: ["mysqld", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.12.1
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    ports:
+      - "9200:9200"
+    volumes:
+      - ./data/es:/usr/share/elasticsearch/data
+
+  app:
+    build: .
+    depends_on:
+      - mariadb
+      - elasticsearch
+    environment:
+      DB_HOST: mariadb
+      DB_USER: ${DB_USER:-books}
+      DB_PASSWORD: ${DB_PASSWORD:-books_pass}
+      DB_NAME: ${DB_NAME:-books_archive}
+      ES_HOST: elasticsearch
+      ES_PORT: 9200
+      ES_INDEX: ${ES_INDEX:-books}
+      APP_HOST: 0.0.0.0
+      APP_PORT: 8000
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-change-me}
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    command: ["gunicorn", "app.main:app", "--bind", "0.0.0.0:8000", "--workers", "2"]

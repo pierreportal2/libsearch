@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Minimal Anna's Archive – Books Search</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 2rem; }
+      form { margin-bottom: 2rem; }
+      input[type="text"] { width: 320px; padding: 0.5rem; }
+      table { border-collapse: collapse; width: 100%; }
+      th, td { border: 1px solid #ccc; padding: 0.5rem; text-align: left; }
+      th { background: #f2f2f2; }
+      .small { font-size: 0.85rem; color: #555; }
+    </style>
+  </head>
+  <body>
+    <h1>Minimal Anna's Archive – Books</h1>
+    <form action="/search" method="get">
+      <label>
+        Title / Author
+        <input type="text" name="q" value="{{ query }}" placeholder="Search title or author">
+      </label>
+      <label>
+        ISBN
+        <input type="text" name="isbn" value="{{ isbn }}" placeholder="ISBN10 or ISBN13">
+      </label>
+      <button type="submit">Search</button>
+    </form>
+
+    {% if results is not none %}
+      {% if results %}
+        <table>
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Author</th>
+              <th>Ext</th>
+              <th>Filesize</th>
+              <th>MD5 / Identifier</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in results %}
+              <tr>
+                <td>{{ item.title }}</td>
+                <td>{{ item.author }}</td>
+                <td>{{ item.extension }}</td>
+                <td>{{ item.filesize_mb|format_size }}</td>
+                <td class="small">
+                  {% if item.md5 %}
+                    <div>MD5: {{ item.md5 }}</div>
+                  {% endif %}
+                  {% if item.identifier %}
+                    <div>ID: {{ item.identifier }}</div>
+                  {% endif %}
+                  {% if item.isbn13 %}
+                    <div>ISBN13: {{ item.isbn13 }}</div>
+                  {% elif item.isbn10 %}
+                    <div>ISBN10: {{ item.isbn10 }}</div>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p>No results match that query.</p>
+      {% endif %}
+    {% else %}
+      <p>Enter a title, author, or ISBN to search the filtered catalogue.</p>
+    {% endif %}
+  </body>
+</html>
